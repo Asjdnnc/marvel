@@ -49,6 +49,7 @@ export default function MovieDetails() {
     )
     : movie?.vote_average || "TBA";
 
+  const isShow = movie?.type === "show";
   const runtimeLabel = movie?.runtime ? `${movie.runtime} mins` : "TBA";
   const budgetLabel = movie?.budget ? `$${movie.budget.toLocaleString()}` : "TBA";
   const revenueLabel = movie?.revenue ? `$${movie.revenue.toLocaleString()}` : "TBA";
@@ -69,7 +70,7 @@ export default function MovieDetails() {
   if (!movie) {
     return (
       <div style={{ minHeight: "100vh", backgroundColor: "black", color: "white", padding: "80px 40px" }}>
-        <h1>Movie details not found.</h1>
+        <h1>Details not found.</h1>
       </div>
     );
   }
@@ -91,17 +92,31 @@ export default function MovieDetails() {
           <h1>{movie.title}</h1>
           <p style={{ color: "gray" }}>{movie.overview}</p>
           <p>Rating: {ratingLabel}</p>
-          <p>Director: {movie.director}</p>
-          Cast:
-          <ul>
-            {castList.map((actor, index) => (
-              <li key={index}>{actor}</li>
-            ))}
-          </ul>
+          <p>{isShow ? "Created by" : "Director"}: {movie.director || "TBA"}</p>
+          {castList.length > 0 ? (
+            <>
+              Cast:
+              <ul>
+                {castList.map((actor, index) => (
+                  <li key={index}>{actor}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           <p>Release Date: {`${new Date(movie.release_date).toLocaleString('default', { month: 'long' })} ${new Date(movie.release_date).getFullYear()}`}</p>
-          <p>Runtime: {runtimeLabel}</p>
-          <p>Budget: {budgetLabel}</p>
-          <p>Revenue: {revenueLabel}</p>
+          {isShow ? (
+            <>
+              <p>Series: {movie.seasons}{movie.episodes ? ` · ${movie.episodes} episodes` : ""}</p>
+              <p>Streaming on: {movie.platform || "Disney+"}</p>
+              {movie.runtime ? <p>Episode runtime: {runtimeLabel}</p> : null}
+            </>
+          ) : (
+            <>
+              <p>Runtime: {runtimeLabel}</p>
+              <p>Budget: {budgetLabel}</p>
+              <p>Revenue: {revenueLabel}</p>
+            </>
+          )}
           {movie.officialUrl ? (
             <p>
               Official Page: <a href={movie.officialUrl} target="_blank" rel="noreferrer" style={{ color: "#ff9ca1" }}>

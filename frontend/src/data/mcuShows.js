@@ -1,3 +1,5 @@
+import extra from "./mcuShowsExtra";
+
 // MCU Disney+ shows and specials, shown on the Timeline page alongside movies.
 const show = (id, title, release_date, overview, extra = {}) => ({
   _id: `show-${id}`,
@@ -9,7 +11,7 @@ const show = (id, title, release_date, overview, extra = {}) => ({
   ...extra,
 });
 
-const mcuShows = [
+const baseShows = [
   show("wandavision", "WandaVision", "2021-01-15", "Wanda Maximoff and Vision live an idyllic suburban life, but things are not what they seem as reality bends through decades of sitcoms.", { poster_path: "https://image.tmdb.org/t/p/w500/glKDfE6btIRcVB5zrjspRIs4r52.jpg", seasons: "1 season", creator: "Jac Schaeffer", vote_average: 7.9 }),
   show("falcon-tws", "The Falcon and the Winter Soldier", "2021-03-19", "Sam Wilson and Bucky Barnes team up to face the Flag Smashers and decide the legacy of Captain America.", { poster_path: "https://image.tmdb.org/t/p/w500/6kbAMLteGO8yyewYau6bJ683sw7.jpg", seasons: "1 season", creator: "Malcolm Spellman", vote_average: 7.2 }),
   show("loki", "Loki", "2021-06-09", "After stealing the Tesseract, Loki is pulled into the Time Variance Authority and uncovers the multiverse.", { poster_path: "https://image.tmdb.org/t/p/w500/kEl2t3OhXc3Zb9FBh1AuYzRTgZp.jpg", seasons: "2 seasons", creator: "Michael Waldron", vote_average: 8.2 }),
@@ -31,5 +33,19 @@ const mcuShows = [
   show("zombies", "Marvel Zombies", "2025-09-24", "A band of survivors fights through a zombie outbreak that has overrun the Marvel universe.", { poster_path: "https://image.tmdb.org/t/p/w500/mwKj9ERGFXsWot0nXgQ5yMQf9I7.jpg", seasons: "1 season", creator: "Bryan Andrews", vote_average: 6.8 }),
   show("wonder-man", "Wonder Man", "2026-01-27", "Simon Williams, a struggling actor with ionic powers, auditions for a superhero role in Hollywood.", { poster_path: "https://image.tmdb.org/t/p/w500/2XSHwBHIvIDPpbcH4ntQIItlThG.jpg", seasons: "1 season", creator: "Andrew Guest", vote_average: "TBA" }),
 ];
+
+const mcuShows = baseShows.map((item) => {
+  const key = item._id.replace("show-", "");
+  const more = extra[key] || {};
+  return {
+    ...item,
+    ...more,
+    director: item.creator,
+    vote_average: more.vote_average || item.vote_average,
+    runtime: more.runtime || undefined,
+    cast: more.cast || [],
+    genres: more.genres || [],
+  };
+});
 
 export default mcuShows;

@@ -96,11 +96,7 @@ export default function Timeline() {
     );
     return (
       <div className="timeline-content" style={style}>
-        {isShow(m) ? (
-          <div style={{ color: "white" }}>{inner}</div>
-        ) : (
-          <Link to={`/movies/${m._id}`} style={{ textDecoration: "none", color: "white" }}>{inner}</Link>
-        )}
+        <Link to={`/movies/${m._id}`} style={{ textDecoration: "none", color: "white" }}>{inner}</Link>
       </div>
     );
   };

@@ -6,6 +6,7 @@ import {
   nextMcuRelease,
   supplementalHomeMovies,
 } from "../data/mcuSpotlight";
+import { allShows } from "../data/movieCatalog";
 import {
   readWatchedMovies,
   writeWatchedMovies,
@@ -16,9 +17,10 @@ export default function Home() {
   const [homeMovies, setHomeMovies] = useState([]);
   const [watchedMovies, setWatchedMovies] = useState({});
   const [loading, setLoading] = useState(true);
+  const [typeFilter, setTypeFilter] = useState("all");
 
   useEffect(() => {
-    const mergedMovies = [...supplementalHomeMovies].sort(
+    const mergedMovies = [...supplementalHomeMovies, ...allShows].sort(
       (firstMovie, secondMovie) =>
         new Date(secondMovie.release_date) - new Date(firstMovie.release_date)
     );
@@ -45,8 +47,10 @@ export default function Home() {
   const doomsdayDate = new Date(`${nextMcuRelease.releaseDate}T00:00:00`);
   const timeRemaining = doomsdayDate.getTime() - Date.now();
   const daysUntilDoomsday = Math.max(0, Math.ceil(timeRemaining / 86400000));
-  const filteredMovies = homeMovies.filter((movie) =>
-    movie.title.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredMovies = homeMovies.filter(
+    (movie) =>
+      movie.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      (typeFilter === "all" || (typeFilter === "shows") === (movie.type === "show"))
   );
   const totalMovies = homeMovies.length;
   const watchedCount = homeMovies.filter((movie) => watchedMovies[movie._id]).length;
@@ -66,7 +70,7 @@ export default function Home() {
   return (
     <div style={{ backgroundColor: "black", paddingBottom: "20px", minHeight: "110vh" }}>
       <div style={{ textAlign: "center", padding: "10px", color: "white", marginBottom: "10px" }}>
-        <span style={{ fontSize: "80px", margin: "20px", color: "#e62429" }}>Marvel Movies</span>
+        <span style={{ fontSize: "80px", margin: "20px", color: "#e62429" }}>Marvel Movies &amp; Shows</span>
         <br />
         <span>Discover the Marvel Cinematic Universe</span>
         <br />
@@ -104,7 +108,7 @@ export default function Home() {
       <div style={{ textAlign: "center", padding: "10px", color: "white", marginBottom: "10px" }}>
         <input
           type="text"
-          placeholder="Search for marvel movie..."
+          placeholder="Search for marvel movie or show..."
           value={searchQuery}
           onChange={handleSearch}
           style={{
@@ -120,14 +124,29 @@ export default function Home() {
         />
         &nbsp;&nbsp;<i className="fa-solid fa-magnifying-glass"></i>
         <br />
+        <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "15px" }}>
+          {[["all", "All"], ["movies", "Movies"], ["shows", "Shows"]].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTypeFilter(key)}
+              style={{
+                padding: "8px 20px", borderRadius: "20px", border: "1px solid #e62429", cursor: "pointer",
+                background: typeFilter === key ? "#e62429" : "transparent", color: "white", fontSize: "16px",
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <section className="progress-section">
         <div className="progress-copy">
           <strong>{watchedCount} of {totalMovies} watched</strong>
-          <span>Track your MCU movie progress </span>
+          <span>Track your MCU movie and show progress </span>
         </div>
-        <div className="progress-track" aria-label="Watched movies progress">
+        <div className="progress-track" aria-label="Watched progress">
           <div
             className="progress-fill"
             style={{ width: `${watchedProgress}%` }}
@@ -194,6 +213,11 @@ export default function Home() {
                 />
                 <p className="text" style={{ fontSize: "21px" }}>
                   {movie.title}
+                  {movie.type === "show" && (
+                    <span style={{ marginLeft: "8px", fontSize: "12px", background: "#e62429", borderRadius: "4px", padding: "2px 6px", verticalAlign: "middle" }}>
+                      SERIES
+                    </span>
+                  )}
                 </p>
                 <p className="text" style={{ color: "lightgrey" }}>
                   {`${new Date(movie.release_date).toLocaleString("default", { month: "long" })} ${new Date(movie.release_date).getFullYear()}`}
